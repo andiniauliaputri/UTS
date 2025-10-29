@@ -1,0 +1,35 @@
+name: flutter_utssujud_1
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.4.0  # ✅ versi stabil yang cocok untuk Flutter SDK terbaru (3.4.x)
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.0.7  # ✅ Versi stabil untuk shared_preferences
+
+  cupertino_icons: ^1.0.8  # Versi stabil untuk cupertino_icons
+
+  # ✅ Tambahkan dependency http di sini
+  http: ^1.5.0  # Menggunakan versi terbaru dari http
+
+  adhan: ^2.0.0+1  # Menentukan versi stabil dari adhan untuk mendapatkan waktu shalat
+  geolocator: ^14.0.2  # Versi terbaru untuk geolocator
+  intl: ^0.20.2  # Pastikan versi stabil dari intl untuk format tanggal dan waktu
+  sqflite: ^2.0.0+3  # Versi terbaru untuk sqflite
+  path: ^1.8.0  # Versi terbaru dari path package untuk manipulasi path file
+  flutter_local_notifications: ^19.5.0  # Versi terbaru untuk flutter_local_notifications
+  timezone: ^0.10.1  # Versi stabil untuk timezone (terkait pengaturan waktu)
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0  # Menggunakan versi terbaru dari flutter_lints untuk linting
+
+flutter:
+  uses-material-design: true
