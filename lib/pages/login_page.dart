@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../services/database_service.dart';
 import 'main_page.dart';
 import 'register_page.dart';
 
@@ -14,6 +15,7 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final ApiService apiService = ApiService();
+  final DatabaseService databaseService = DatabaseService();
   bool isLoading = false;
 
   Future<void> handleLogin() async {
@@ -31,8 +33,8 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      // Memanggil API login
-      final user = await apiService.login(
+      // Verifikasi login menggunakan database lokal
+      final user = await databaseService.verifyLogin(
         emailController.text,
         passwordController.text,
       );

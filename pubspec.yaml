@@ -5,7 +5,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.4.0  # ✅ versi stabil yang cocok untuk Flutter SDK terbaru (3.4.x)
+  sdk: ^3.9.2  # ✅ versi stabil yang cocok untuk Flutter SDK terbaru (3.4.x)
 
 dependencies:
   flutter:
@@ -20,10 +20,15 @@ dependencies:
   adhan: ^2.0.0+1  # Menentukan versi stabil dari adhan untuk mendapatkan waktu shalat
   geolocator: ^14.0.2  # Versi terbaru untuk geolocator
   intl: ^0.20.2  # Pastikan versi stabil dari intl untuk format tanggal dan waktu
+  package_info_plus: ^8.3.1  # ✅ Package info untuk mendapatkan informasi aplikasi
   sqflite: ^2.0.0+3  # Versi terbaru untuk sqflite
   path: ^1.8.0  # Versi terbaru dari path package untuk manipulasi path file
   flutter_local_notifications: ^19.5.0  # Versi terbaru untuk flutter_local_notifications
   timezone: ^0.10.1  # Versi stabil untuk timezone (terkait pengaturan waktu)
+  path_provider: ^2.0.0  # Untuk mendapatkan path direktori aplikasi
+  
+  # ✅ TAMBAHAN UNTUK FIX ERROR DESKTOP PLATFORM
+  sqflite_common_ffi: ^2.3.0  # Diperlukan untuk menjalankan sqflite di Windows/Linux/macOS
 
 dev_dependencies:
   flutter_test:

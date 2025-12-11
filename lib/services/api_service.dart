@@ -1,7 +1,43 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
+import 'package:adhan/adhan.dart';
+import 'package:geolocator/geolocator.dart';
 
 class ApiService {
+  // Mengambil lokasi pengguna untuk menghitung waktu shalat
+  Future<Position> _getUserLocation() async {
+    LocationPermission permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied) {
+      throw Exception("Permission denied");
+    }
+    return await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+  }
+
+  // Mengambil waktu shalat berdasarkan lokasi
+  Future<List<String>> getPrayerTimes() async {
+    try {
+      Position position = await _getUserLocation();
+      final coordinates = Coordinates(position.latitude, position.longitude);
+      
+      // Perbaikan: Gunakan CalculationMethod dengan benar
+      final params = CalculationMethod.karachi.getParameters();
+      params.madhab = Madhab.shafi;
+      
+      final prayerTimes = PrayerTimes.today(coordinates, params); 
+
+      return [
+        prayerTimes.fajr.toString(),
+        prayerTimes.dhuhr.toString(),
+        prayerTimes.asr.toString(),
+        prayerTimes.maghrib.toString(),
+        prayerTimes.isha.toString(),
+      ];
+    } catch (e) {
+      throw Exception("Error fetching prayer times: $e");
+    }
+  }
+
+  // Fungsi login untuk memverifikasi pengguna
   Future<UserModel?> login(String email, String password) async {
     try {
       if (email == "andini12@gmail.com" && password == "andin123") {
@@ -26,6 +62,7 @@ class ApiService {
     }
   }
 
+  // Fungsi registrasi pengguna
   Future<Map<String, dynamic>> register(String username, String email, String password) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -38,6 +75,7 @@ class ApiService {
     }
   }
 
+  // Fungsi untuk memperbarui data pribadi pengguna
   Future<bool> updatePersonalData({
     required int userId,
     required String fullName,
@@ -57,6 +95,7 @@ class ApiService {
     }
   }
 
+  // Mengambil profil pengguna dari SharedPreferences
   Future<Map<String, dynamic>?> getUserProfile(int userId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -72,6 +111,7 @@ class ApiService {
     }
   }
 
+  // Fungsi untuk memperbarui preferensi pengingat shalat
   Future<bool> updateReminderPreferences({
     required int userId,
     required bool shubuhReminder,
@@ -100,16 +140,19 @@ class ApiService {
     }
   }
 
+  // Fungsi logout untuk menghapus status login pengguna
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('isLoggedIn');
   }
 
+  // Mengecek apakah pengguna sudah login
   Future<bool> isLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('isLoggedIn') ?? false;
   }
 
+  // Menetapkan status login pengguna
   Future<void> setLoggedIn(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isLoggedIn', value);

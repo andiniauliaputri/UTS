@@ -1,6 +1,5 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import '../services/database_service.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -13,40 +12,76 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
+  final DatabaseService databaseService = DatabaseService();
+  bool isLoading = false;
 
   Future<void> registerUser() async {
-    final response = await http.post(
-      Uri.parse("https://jsonplaceholder.typicode.com/users"),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        "name": nameController.text,
-        "email": emailController.text,
-        "password": passwordController.text,
-      }),
-    );
+    // Validasi input
+    if (nameController.text.isEmpty || 
+        emailController.text.isEmpty || 
+        passwordController.text.isEmpty ||
+        confirmPasswordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Semua field harus diisi!")),
+      );
+      return;
+    }
 
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      // ✅ Gunakan Map, bukan bool
-      final Map<String, dynamic> data = jsonDecode(response.body);
+    // Validasi password match
+    if (passwordController.text != confirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Password tidak cocok!")),
+      );
+      return;
+    }
 
-      // Kalau API-mu mengembalikan field success
-      bool success = data['success'] ?? true;
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      // Simpan ke database JSON lokal
+      final success = await databaseService.saveUser(
+        nameController.text,
+        emailController.text,
+        passwordController.text,
+      );
+
+      if (!mounted) return;
 
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Registrasi berhasil!")),
+          const SnackBar(content: Text("Registrasi berhasil! Silakan login.")),
         );
+        // Kembali ke login page
         Navigator.pop(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Registrasi gagal!")),
+          const SnackBar(content: Text("Email sudah terdaftar!")),
         );
       }
-    } else {
+    } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error: ${response.statusCode}")),
+        SnackBar(content: Text("Error: $e")),
       );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -55,17 +90,64 @@ class _RegisterPageState extends State<RegisterPage> {
       appBar: AppBar(title: const Text("Register")),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(controller: nameController, decoration: const InputDecoration(labelText: "Name")),
-            TextField(controller: emailController, decoration: const InputDecoration(labelText: "Email")),
-            TextField(controller: passwordController, obscureText: true, decoration: const InputDecoration(labelText: "Password")),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: registerUser,
-              child: const Text("Register"),
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: "Nama Lengkap",
+                  hintText: "Masukkan nama lengkap Anda",
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: emailController,
+                decoration: const InputDecoration(
+                  labelText: "Email",
+                  hintText: "Masukkan email Anda",
+                ),
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: "Password",
+                  hintText: "Masukkan password",
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: confirmPasswordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: "Konfirmasi Password",
+                  hintText: "Konfirmasi password Anda",
+                ),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.purple.shade400,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 14),
+                ),
+                onPressed: isLoading ? null : registerUser,
+                child: isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Text("Register", style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          ),
         ),
       ),
     );
